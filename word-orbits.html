@@ -1,0 +1,2310 @@
+# Word Orbits // Публичная страница слоя (word-orbits.html)
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Orbits // Орбиты слов</title>
+
+  <!-- Open Graph / Превью для Telegram и соцсетей -->
+  <meta property="og:title" content="Word Orbits // Орбиты слов">
+  <meta property="og:description" content="Интерактивная топология повторов и смысловых орбит текстового кванта">
+  <meta property="og:image" content="https://silusmyslu.github.io/StaticSky/og-orbits.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <style>
+    :root {
+      --bg-color: #090b10;
+      --panel-bg: #11151f;
+      --border-color: #1f2738;
+      --text-main: #e2e8f0;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --success: #10b981;
+      --left-ratio: 52%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 860px;
+      width: 100%;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #f8fafc;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Статус-баннер режима работы (Тикет / Демо / Свой квант) */
+    .mode-banner {
+      width: 100%;
+      max-width: 1180px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    .mode-banner.is-demo {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .mode-banner.is-ticket {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .mode-banner .mb-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mode-banner .mb-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.35);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Рабочая область с перетаскиемым разделителем ширины */
+    .workspace {
+      display: flex;
+      flex-direction: row;
+      gap: 0;
+      width: 100%;
+      max-width: 1180px;
+      align-items: stretch;
+    }
+
+    .reader-panel {
+      flex: 0 0 var(--left-ratio);
+      min-width: 280px;
+    }
+
+    .visual-panel {
+      flex: 1 1 auto;
+      min-width: 300px;
+    }
+
+    .split-resizer {
+      flex: 0 0 18px;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+      position: relative;
+    }
+
+    .split-resizer::before {
+      content: "";
+      width: 3px;
+      height: 54px;
+      border-radius: 3px;
+      background: #232c40;
+      transition: background 0.2s, height 0.2s, box-shadow 0.2s;
+    }
+
+    .split-resizer:hover::before,
+    .split-resizer.is-dragging::before {
+      background: var(--accent);
+      height: 84px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+
+    @media (max-width: 860px) {
+      body {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .workspace {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .reader-panel,
+      .visual-panel {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .split-resizer {
+        display: none;
+      }
+
+      /* На мобильных орбита визуально выше, а текст под ней */
+      .visual-panel {
+        order: -1;
+      }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reader-panel {
+      min-height: 560px;
+    }
+
+    @media (max-width: 860px) {
+      .reader-panel {
+        min-height: auto;
+      }
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select, button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #090b10;
+      font-weight: 600;
+      border: none;
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+    }
+
+    button.active-toggle {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Читалка кванта: занимает основную высоту левой колонки, сворачивается на мобильных */
+    .reader-box {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      background: #0b0e14;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .reader-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #0e131d;
+      border-bottom: 1px solid var(--border-color);
+      user-select: none;
+    }
+
+    .reader-box.is-collapsed .reader-header {
+      border-bottom: none;
+    }
+
+    .reader-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .reader-title-group span.sub {
+      font-weight: 400;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .reader-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reader-btn {
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      background: #161e2e;
+      border-color: #28354d;
+    }
+
+    .reader-body {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .reader-box.is-collapsed .reader-body {
+      display: none;
+    }
+
+    /* Комфортный текст для чтения кванта */
+    .reader-content {
+      flex-grow: 1;
+      min-height: 290px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding: 18px 20px;
+      color: #e2e8f0;
+      font-family: Georgia, "Charter", "Noto Serif", "Times New Roman", serif;
+      font-size: 1.02rem;
+      line-height: 1.68;
+      letter-spacing: 0.01em;
+    }
+
+    .reader-content p {
+      margin-bottom: 0.95em;
+      text-indent: 1.1em;
+    }
+
+    .reader-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .reader-content mark.word-hit {
+      background: rgba(56, 189, 248, 0.26);
+      color: #ffffff;
+      border-bottom: 1px solid var(--accent);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    @media (max-width: 860px) {
+      .reader-content {
+        min-height: 220px;
+        max-height: 55vh;
+        padding: 14px 16px;
+        font-size: 0.98rem;
+      }
+    }
+
+    /* Поле безопасного ввода своего кванта копипастом */
+    .custom-paste-wrap {
+      display: none;
+      flex-direction: column;
+      flex-grow: 1;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .custom-paste-wrap.is-open {
+      display: flex;
+    }
+
+    .custom-paste-wrap textarea {
+      width: 100%;
+      flex-grow: 1;
+      min-height: 240px;
+      background: #07090e;
+      border: 1px solid #263147;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .custom-paste-wrap textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .custom-paste-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Блок разбивателя на 4 части */
+    .splitter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b0e14;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 10px;
+      flex-wrap: wrap;
+    }
+
+    .splitter-title {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chunk-buttons {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .chunk-btn {
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      border-radius: 6px;
+      background: #131824;
+      color: #64748b;
+      border: 1px solid #263147;
+      transition: all 0.15s;
+    }
+
+    .chunk-btn.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #f8fafc;
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.18);
+    }
+
+    .chunk-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #0b0e14;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-item span {
+      color: var(--text-muted);
+      font-size: 0.69rem;
+    }
+
+    .stat-item strong {
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 0.82rem;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: #0b0e14;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 560px) {
+      .sliders {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-group label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .presets span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      padding: 5px 9px;
+      font-size: 0.73rem;
+      background: #161c2a;
+    }
+
+    .preset-btn.is-active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.18);
+    }
+
+    .canvas-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #06080c;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 10px 9px 10px;
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      display: block;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .node-inspector {
+      width: 100%;
+      max-width: 540px;
+      background: #0b0e14;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 42px;
+      justify-content: center;
+      transition: border-color 0.15s;
+    }
+
+    .node-inspector.is-active {
+      border-color: var(--accent);
+    }
+
+    .node-inspector .ni-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .node-inspector .ni-word {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+
+    .node-inspector.empty .ni-word {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.74rem;
+    }
+
+    .node-inspector .ni-meta {
+      color: #cbd5e1;
+      font-size: 0.71rem;
+    }
+
+    .node-inspector .ni-forms {
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pinned-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b0e14;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 10px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pinned-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      flex-grow: 1;
+      justify-content: flex-end;
+    }
+
+    .pinned-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.71rem;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      cursor: pointer;
+    }
+
+    .pinned-pill.is-top5 {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.24);
+      color: #ffffff;
+    }
+
+    .pinned-pill:hover {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: #f43f5e;
+    }
+
+    .clear-pinned-btn {
+      padding: 3px 7px;
+      font-size: 0.69rem;
+      background: #161c2a;
+      color: #94a3b8;
+      border-radius: 5px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    footer {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 4px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+
+    footer a:hover {
+      opacity: 0.82;
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 1100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Word Orbits // Орбиты слов</h1>
+    <p>Коснитесь любого узла на орбите, чтобы проявить траекторию слова в кванте и подсветить его в тексте</p>
+  </header>
+
+  <div class="mode-banner" id="modeBanner">
+    <div class="mb-left">
+      <span class="mb-badge" id="modeBadge">ЗАГРУЗКА</span>
+      <span id="modeText">Проверка ключа доступа...</span>
+    </div>
+    <button id="restoreTicketBtn" style="display: none; padding: 5px 10px; font-size: 0.75rem;">↩ Вернуться к кванту по ссылке</button>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <!-- Левая колонка: удобная читалка кванта + режим "Свой квант" -->
+    <div class="panel reader-panel" id="readerPanel">
+      <div class="reader-box" id="readerBox">
+        <div class="reader-header">
+          <div class="reader-title-group" id="readerToggleArea" title="Развернуть или свернуть текст кванта">
+            <span id="readerChevron">▼</span>
+            <span>📖 Текст кванта</span>
+            <span class="sub" id="readerWordHint"></span>
+          </div>
+          <div class="reader-actions">
+            <button type="button" class="reader-btn" id="readerCollapseBtn">Свернуть</button>
+          </div>
+        </div>
+
+        <div class="reader-body">
+          <!-- Режим чтения (безопасный рендер через DOM-узлы, без innerHTML) -->
+          <div class="reader-content" id="readerContent"></div>
+
+          <!-- Режим ввода своего кванта копипастом (лимит 7 000 символов) -->
+          <div class="custom-paste-wrap" id="customPasteWrap">
+            <textarea
+              id="customPasteInput"
+              maxlength="7000"
+              spellcheck="false"
+              placeholder="Вставьте сюда свой отрывок текста (до 7 000 символов) и нажмите «Построить орбиты»..."
+            ></textarea>
+            <div class="custom-paste-footer">
+              <span id="pasteCharCounter">0 / 7 000 симв.</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="cancelPasteBtn">Отмена</button>
+                <button type="button" class="primary" id="applyPasteBtn">Построить орбиты</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="splitter-bar">
+        <span class="splitter-title">✂️ Четверти кванта:</span>
+        <div class="chunk-buttons">
+          <button type="button" class="chunk-btn is-active" data-chunk="0">1/4</button>
+          <button type="button" class="chunk-btn is-active" data-chunk="1">2/4</button>
+          <button type="button" class="chunk-btn is-active" data-chunk="2">3/4</button>
+          <button type="button" class="chunk-btn is-active" data-chunk="3">4/4</button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <select id="layoutSelect" title="Геометрия раскладки слов">
+          <option value="grid">Матрица</option>
+          <option value="spiral">Спираль</option>
+          <option value="ring">Круг</option>
+          <option value="phyllotaxis">Фибоначчи</option>
+        </select>
+
+        <select id="paletteSelect" title="Цветовая схема орбит">
+          <option value="auto">Палитра из ключа текста</option>
+          <option value="chrono">Хроно-переход (Циан → Янтарь)</option>
+          <option value="emerald">Изумрудный спектр</option>
+          <option value="crimson">Тепловой след</option>
+          <option value="silver">Серебряная нить</option>
+        </select>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-group">
+          <label><span>Пучки</span><span id="valCurve">0.65</span></label>
+          <input type="range" id="curveSlider" min="0.00" max="1.00" step="0.05" value="0.65">
+        </div>
+        <div class="slider-group">
+          <label><span>Корень</span><span id="valStem">4 симв.</span></label>
+          <input type="range" id="stemSlider" min="3" max="7" step="1" value="4">
+        </div>
+        <div class="slider-group">
+          <label><span>Оптика</span><span id="valFilm">0.60</span></label>
+          <input type="range" id="filmSlider" min="0.00" max="1.00" step="0.05" value="0.60">
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span>Слов на поле</span>
+          <strong id="statWords">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Активных узлов</span>
+          <strong id="statClusters">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Орбит связи</span>
+          <strong id="statLinks">0</strong>
+        </div>
+      </div>
+
+      <div class="presets">
+        <span>Демо-кванты:</span>
+        <button type="button" class="preset-btn" data-preset="p1">Часы</button>
+        <button type="button" class="preset-btn" data-preset="p2">Ткань</button>
+        <button type="button" class="preset-btn" data-preset="p3">Карты</button>
+        <button type="button" class="preset-btn" data-preset="p4">Лед</button>
+        <button type="button" class="preset-btn" id="customExampleBtn">✍️ Свой квант</button>
+      </div>
+    </div>
+
+    <!-- Перетаскиваемый разделитель ширины колонок (на десктопе) -->
+    <div class="split-resizer" id="splitResizer" title="Потяните, чтобы изменить ширину текстовой и графической половин"></div>
+
+    <!-- Правая колонка (на мобильных — верхняя): холст, инспектор узла и кнопка Поделиться -->
+    <div class="panel visual-panel" id="visualPanel">
+      <div class="canvas-container">
+        <canvas id="artCanvas"></canvas>
+        <div class="node-inspector empty" id="nodeInspector">
+          <div class="ni-top">
+            <span class="ni-word" id="niWord">Коснитесь узла на орбите для проявления слова</span>
+            <span class="ni-meta" id="niMeta"></span>
+          </div>
+          <div class="ni-forms" id="niForms"></div>
+        </div>
+      </div>
+
+      <div class="pinned-bar">
+        <label class="checkbox-label" title="Выводить первые 5 выбранных слов в правый нижний угол изображения">
+          <input type="checkbox" id="rightWmCheckbox">
+          <span>Слова в правый вотермарк (до 5)</span>
+        </label>
+        <div class="pinned-pills" id="pinnedPills"></div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="matrixTiltBtn" title="Лёгкий динамический наклон (10°)">◇ Наклон</button>
+        <button type="button" class="primary" id="shareBtn">📤 Поделиться</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>EBAVGD // Орбиты слов</span>
+    <a href="https://t.me/EBAVGD_bot" target="_blank" rel="noopener noreferrer">в Telegram → @EBAVGD_bot</a>
+  </footer>
+
+  <div class="toast" id="toast">Сообщение</div>
+
+  <script>
+    const MAX_INPUT_CHARS = 7000;
+    const HARMONIC_MATRIX_ANGLE_DEG = 10;
+
+    const PRESETS = {
+      p1: {
+        label: 'ДЕМО · Нода Б квант7',
+        text: `А часы-то шли в обратную сторону. Младший потряс рукой, зачем-то прислонил часы к уху, хотя понятно было, что тикать они будут при любом направлении времени.\n\nПока мы общались с «этими», мы как бы на грани времени были, мои стрелки то в одну сторону шли, то в другую, но я корреляции с поведением не уловил. Жесткость пружины, трение, передаточные числа шестеренок.\n\nМладший посмотрел на циферблат часов Старшего. На них красовались крупные римские цифры, однако никакого зеркального их отображения. Ни цифры ни марка часов не были зеркальными, а вот положение стрелок полностью совпадало с положением стрелок на часах Младшего. Секундная стрелка шла секунда в секунду с часами Младшего. Они свои часы сверяли регулярно и механизмы у обоих были точнейшие.`
+      },
+      p2: {
+        label: 'ДЕМО · Нода В квант15',
+        text: `Я в спокойном открытом море. Я читаю стихи. Свои стихи переплетаю со стихами, которые как свои, и получается двумерная ткань. Свои стихи по вертикали, стихи, которые как свои по горизонтали.\n\nМоя жизнь по вертикали встречается с другими жизнями по горизонталям, сплетаясь с ними строчками. Чьи-то еще жизни по вертикали сплетаются с другими жизнями по горизонталям, в какой-то момент тоже становятся жизнями по горизонтали.\n\nНаши вертикальные жизни образуют правые и левые границы клеток. Горизонтальные — это ступени лестниц или шпалы при движении по рельсам вперед. Моя зеленая трирема может ходить только по светло-зеленым клеткам. Моя зеленая трирема не ладья. Моя зеленая трирема — это черный чернопольный слон.`
+      },
+      p3: {
+        label: 'ДЕМО · Нода Г квант12',
+        text: `Колода эта попала к Карлову весьма примечательным образом. Он попросту купил ее в книжном магазине. Шел по магазину и случайно задержал взгляд на полке с картами, а незадолго до этого читал он одну книгу.\n\nРечь в ней шла про одного картежника, которому вдруг пришлось играть с некой инопланетной силой за право сохранить в целости Землю. Играли они в покер, но не обычной игровой колодой, а вот именно такой, которую и увидел случайно Карлов в книжном магазине.\n\nИ вот он держит эту колоду в руках и собирается начать изучать карты. Карлов перетасовал карты. Кто я? — задает вопрос Карлов и достает из колоды карту. Кто я? — задает вопрос Карлов еще раз, снова перемешивая колоду, и снова достает ту же самую карту.`
+      },
+      p4: {
+        label: 'ДЕМО · Нода Д квант12',
+        text: `Обе машины вошли в управляемый занос, и ехали, а точнее скользили теперь боком. За мгновение до этого на всех вдруг неожиданно обрушился яркий белоснежный свет.\n\nСтало понятно, две машины едут строго параллельно друг другу, и если бы можно было кому-нибудь посмотреть на них строго сзади, то они выглядели бы как две квадратные черные точки, но сзади посмотреть на них было нельзя, так как сзади простиралось бескрайнее замерзшее море, а вот впереди виднелась земля.\n\nИ машины, как две черные точки, мчались по прозрачному синевато-зеленому льду, неминуемо приближаясь к берегу, который отделен был от моря насыпью из огромных скальных валунов. Из двух черных точек они превратились в тире и так боком и ехали почти возле самых камней.`
+      }
+    };
+
+    const STOP_WORDS = new Set([
+      'что', 'как', 'это', 'так', 'вот', 'быть', 'был', 'была', 'были', 'было',
+      'его', 'ее', 'их', 'они', 'она', 'оно', 'мы', 'вы', 'ты', 'я', 'он',
+      'для', 'про', 'при', 'без', 'под', 'над', 'перед', 'через', 'после',
+      'все', 'всё', 'вся', 'всех', 'всем', 'этого', 'этом', 'этой', 'этот',
+      'только', 'уже', 'еще', 'ещё', 'даже', 'если', 'чтобы', 'когда', 'где',
+      'тут', 'там', 'здесь', 'потом', 'теперь', 'очень', 'просто', 'может',
+      'надо', 'нужно', 'можно', 'нельзя', 'свой', 'свои', 'свою', 'своих',
+      'который', 'которая', 'которое', 'которые', 'которых', 'вдруг', 'пока'
+    ]);
+
+    const PALETTES = {
+      chrono: {
+        bg: '#05080f',
+        glow: '#0d1b33',
+        dust: 'rgba(148, 163, 184, 0.22)',
+        start: [56, 189, 248],
+        end: [251, 191, 36],
+        leak: [245, 158, 11],
+        node: '#f8fafc',
+        highlight: '#ffffff'
+      },
+      emerald: {
+        bg: '#040b0a',
+        glow: '#092420',
+        dust: 'rgba(148, 163, 184, 0.20)',
+        start: [52, 211, 153],
+        end: [99, 102, 241],
+        leak: [16, 185, 129],
+        node: '#ecfdf5',
+        highlight: '#6ee7b7'
+      },
+      crimson: {
+        bg: '#08050d',
+        glow: '#210e26',
+        dust: 'rgba(148, 163, 184, 0.20)',
+        start: [129, 140, 248],
+        end: [244, 63, 94],
+        leak: [225, 29, 72],
+        node: '#fff1f2',
+        highlight: '#fda4af'
+      },
+      silver: {
+        bg: '#070709',
+        glow: '#16161d',
+        dust: 'rgba(161, 161, 170, 0.20)',
+        start: [161, 161, 170],
+        end: [253, 230, 138],
+        leak: [234, 179, 8],
+        node: '#fafafa',
+        highlight: '#fef08a'
+      }
+    };
+
+    const workspace = document.getElementById('workspace');
+    const splitResizer = document.getElementById('splitResizer');
+    const canvas = document.getElementById('artCanvas');
+    const ctx = canvas.getContext('2d');
+    const readerBox = document.getElementById('readerBox');
+    const readerToggleArea = document.getElementById('readerToggleArea');
+    const readerChevron = document.getElementById('readerChevron');
+    const readerWordHint = document.getElementById('readerWordHint');
+    const readerCollapseBtn = document.getElementById('readerCollapseBtn');
+    const readerContent = document.getElementById('readerContent');
+    const customExampleBtn = document.getElementById('customExampleBtn');
+    const customPasteWrap = document.getElementById('customPasteWrap');
+    const customPasteInput = document.getElementById('customPasteInput');
+    const pasteCharCounter = document.getElementById('pasteCharCounter');
+    const applyPasteBtn = document.getElementById('applyPasteBtn');
+    const cancelPasteBtn = document.getElementById('cancelPasteBtn');
+
+    const layoutSelect = document.getElementById('layoutSelect');
+    const paletteSelect = document.getElementById('paletteSelect');
+    const curveSlider = document.getElementById('curveSlider');
+    const stemSlider = document.getElementById('stemSlider');
+    const filmSlider = document.getElementById('filmSlider');
+    const valCurve = document.getElementById('valCurve');
+    const valStem = document.getElementById('valStem');
+    const valFilm = document.getElementById('valFilm');
+    const matrixTiltBtn = document.getElementById('matrixTiltBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const rightWmCheckbox = document.getElementById('rightWmCheckbox');
+    const pinnedPillsEl = document.getElementById('pinnedPills');
+    const chunkBtns = Array.from(document.querySelectorAll('.chunk-btn'));
+    const presetBtns = Array.from(document.querySelectorAll('.preset-btn[data-preset]'));
+    const statWords = document.getElementById('statWords');
+    const statClusters = document.getElementById('statClusters');
+    const statLinks = document.getElementById('statLinks');
+    const nodeInspector = document.getElementById('nodeInspector');
+    const niWord = document.getElementById('niWord');
+    const niMeta = document.getElementById('niMeta');
+    const niForms = document.getElementById('niForms');
+    const modeBanner = document.getElementById('modeBanner');
+    const modeBadge = document.getElementById('modeBadge');
+    const modeText = document.getElementById('modeText');
+    const restoreTicketBtn = document.getElementById('restoreTicketBtn');
+    const toastEl = document.getElementById('toast');
+
+    let isMatrixTilted = false;
+    let showRightWordsWatermark = false;
+    let currentFileBaseName = PRESETS.p1.label;
+    let currentNodes = [];
+    let hoveredNode = null;
+    let lastLogicalSize = 480;
+    let pinnedSelections = [];
+    let fullSourceText = PRESETS.p1.text;
+    let activeRenderedText = PRESETS.p1.text;
+    let activeChunks = [true, true, true, true];
+    let loadedTicketPayload = null;
+    let isReaderCollapsed = false;
+    let isCustomPasteOpen = false;
+    let activeDemoKey = null;
+    let savedCustomQuantText = '';
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function setBanner(type, badge, text) {
+      modeBanner.className = 'mode-banner' + (type === 'demo' ? ' is-demo' : type === 'ticket' ? ' is-ticket' : '');
+      modeBadge.textContent = badge;
+      modeText.textContent = text;
+    }
+
+    function updateActiveDemoButtonsUI() {
+      presetBtns.forEach(btn => {
+        const key = btn.getAttribute('data-preset');
+        btn.classList.toggle('is-active', activeDemoKey === key);
+      });
+      customExampleBtn.classList.toggle('is-active', activeDemoKey === 'custom' || isCustomPasteOpen);
+    }
+
+    // Перетаскиваемый разделитель ширины левой и правой половин на десктопе
+    let isDraggingSplit = false;
+    splitResizer.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth <= 860) return;
+      isDraggingSplit = true;
+      splitResizer.classList.add('is-dragging');
+      splitResizer.setPointerCapture(e.pointerId);
+    });
+
+    splitResizer.addEventListener('pointermove', (e) => {
+      if (!isDraggingSplit) return;
+      const rect = workspace.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const pct = Math.max(28, Math.min(72, (relX / rect.width) * 100));
+      document.documentElement.style.setProperty('--left-ratio', `${pct.toFixed(2)}%`);
+      render();
+    });
+
+    function stopDraggingSplit() {
+      if (!isDraggingSplit) return;
+      isDraggingSplit = false;
+      splitResizer.classList.remove('is-dragging');
+      render();
+    }
+
+    splitResizer.addEventListener('pointerup', stopDraggingSplit);
+    splitResizer.addEventListener('pointercancel', stopDraggingSplit);
+
+    // Обновление видимости и состояния кнопки наклона
+    function updateMatrixTiltControl() {
+      const isMatrix = layoutSelect.value === 'grid';
+      matrixTiltBtn.style.display = isMatrix ? 'inline-flex' : 'none';
+      matrixTiltBtn.textContent = isMatrixTilted ? '◈ Наклон' : '◇ Наклон';
+      matrixTiltBtn.classList.toggle('active-toggle', isMatrixTilted);
+    }
+
+    matrixTiltBtn.addEventListener('click', () => {
+      isMatrixTilted = !isMatrixTilted;
+      updateMatrixTiltControl();
+      render();
+    });
+
+    // Очистка пользовательского текста от управляющих символов и обрезка по лимиту
+    function sanitizePlainText(input) {
+      if (typeof input !== 'string') return '';
+      return input
+        .replace(/\u0000/g, '')
+        .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+        .slice(0, MAX_INPUT_CHARS);
+    }
+
+    // Управление сворачиванием читалки
+    function setReaderCollapsed(collapsed) {
+      isReaderCollapsed = Boolean(collapsed);
+      readerBox.classList.toggle('is-collapsed', isReaderCollapsed);
+      readerChevron.textContent = isReaderCollapsed ? '▶' : '▼';
+      readerCollapseBtn.textContent = isReaderCollapsed ? 'Развернуть' : 'Свернуть';
+    }
+
+    readerToggleArea.addEventListener('click', () => {
+      setReaderCollapsed(!isReaderCollapsed);
+    });
+
+    readerCollapseBtn.addEventListener('click', () => {
+      setReaderCollapsed(!isReaderCollapsed);
+    });
+
+    // Переключение режима "Свой квант" (копипаст с сохранением ранее введенного текста)
+    function setCustomPasteMode(open) {
+      isCustomPasteOpen = Boolean(open);
+      if (isCustomPasteOpen) {
+        setReaderCollapsed(false);
+        readerContent.style.display = 'none';
+        customPasteWrap.classList.add('is-open');
+        customPasteInput.value = savedCustomQuantText;
+        const len = customPasteInput.value.length;
+        pasteCharCounter.textContent = `${len.toLocaleString('ru-RU')} / ${MAX_INPUT_CHARS.toLocaleString('ru-RU')} симв.`;
+        customPasteInput.focus();
+      } else {
+        savedCustomQuantText = sanitizePlainText(customPasteInput.value);
+        customPasteWrap.classList.remove('is-open');
+        readerContent.style.display = 'block';
+      }
+      updateActiveDemoButtonsUI();
+    }
+
+    customExampleBtn.addEventListener('click', () => {
+      setCustomPasteMode(!isCustomPasteOpen);
+    });
+
+    cancelPasteBtn.addEventListener('click', () => {
+      setCustomPasteMode(false);
+    });
+
+    customPasteInput.addEventListener('input', () => {
+      savedCustomQuantText = sanitizePlainText(customPasteInput.value);
+      const len = customPasteInput.value.length;
+      pasteCharCounter.textContent = `${len.toLocaleString('ru-RU')} / ${MAX_INPUT_CHARS.toLocaleString('ru-RU')} симв.`;
+    });
+
+    applyPasteBtn.addEventListener('click', () => {
+      const sanitized = sanitizePlainText(customPasteInput.value).trim();
+      if (!sanitized) {
+        showToast('Вставьте текст перед построением орбит');
+        return;
+      }
+
+      savedCustomQuantText = sanitized;
+      currentFileBaseName = 'Орбиты слов';
+      activeDemoKey = 'custom';
+      activeChunks = [true, true, true, true];
+      updateChunkButtonsUI();
+      setFullText(sanitized);
+      hoveredNode = null;
+      clearPinnedNodes();
+      updateNodeInspector(null);
+      setCustomPasteMode(false);
+
+      if (loadedTicketPayload) {
+        restoreTicketBtn.style.display = 'inline-block';
+      }
+      setBanner('demo', 'СВОЙ КВАНТ', 'Орбиты построены по вашему тексту (введено вручную)');
+      render();
+    });
+
+    // Извлечение настоящих абзацев текста без разрыва предложений
+    function extractOriginalParagraphs(text) {
+      const normalized = sanitizePlainText(text).replace(/\r\n/g, '\n').trim();
+      if (!normalized) return [];
+
+      const lines = normalized.split('\n');
+      const result = [];
+      let currentPara = '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (currentPara) {
+            result.push(currentPara);
+            currentPara = '';
+          }
+          continue;
+        }
+
+        if (!currentPara) {
+          currentPara = line;
+        } else {
+          // Если предыдущая строка завершила предложение, а новая начинается как абзац — разделяем;
+          // иначе склеиваем технический перенос строки внутри одного абзаца пробелом
+          const prevEndedSentence = /[.!?…»"]\s*$/.test(currentPara);
+          const nextStartsParagraph = /^[А-ЯЁA-Z—–\-«"]/.test(line);
+
+          if (prevEndedSentence && nextStartsParagraph) {
+            result.push(currentPara);
+            currentPara = line;
+          } else {
+            currentPara += ' ' + line;
+          }
+        }
+      }
+
+      if (currentPara) {
+        result.push(currentPara);
+      }
+
+      return result;
+    }
+
+    // Безопасный рендер текста в читалку строго через DOM API (createTextNode / mark), без innerHTML
+    function renderReaderText(text, activeStemsSet, activeExactWordsSet) {
+      while (readerContent.firstChild) {
+        readerContent.removeChild(readerContent.firstChild);
+      }
+
+      const paragraphs = extractOriginalParagraphs(text);
+      if (paragraphs.length === 0) {
+        const emptyP = document.createElement('p');
+        emptyP.style.color = '#64748b';
+        emptyP.style.textIndent = '0';
+        emptyP.textContent = 'Нет активного текста в выбранных четвертях.';
+        readerContent.appendChild(emptyP);
+        readerWordHint.textContent = '(0 слов)';
+        return;
+      }
+
+      const stemLen = parseInt(stemSlider.value, 10);
+      const hasHighlights = (activeStemsSet && activeStemsSet.size > 0) || (activeExactWordsSet && activeExactWordsSet.size > 0);
+
+      for (const para of paragraphs) {
+        const pEl = document.createElement('p');
+        if (!hasHighlights) {
+          pEl.textContent = para;
+          readerContent.appendChild(pEl);
+          continue;
+        }
+
+        const tokens = para.split(/([а-яА-ЯёЁa-zA-Z0-9-]+)/);
+        for (const token of tokens) {
+          if (!token) continue;
+          if (/^[а-яА-ЯёЁa-zA-Z0-9-]+$/.test(token)) {
+            const norm = token.toLowerCase().replace(/ё/g, 'е').replace(/^-+|-+$/g, '');
+            const stem = computeWordStem(norm, stemLen);
+            const isMatch = (stem && activeStemsSet.has(stem)) || activeExactWordsSet.has(norm);
+
+            if (isMatch) {
+              const mark = document.createElement('mark');
+              mark.className = 'word-hit';
+              mark.textContent = token;
+              pEl.appendChild(mark);
+            } else {
+              pEl.appendChild(document.createTextNode(token));
+            }
+          } else {
+            pEl.appendChild(document.createTextNode(token));
+          }
+        }
+        readerContent.appendChild(pEl);
+      }
+    }
+
+    // Расшифровка зашифрованного пакета ./quants/<id>.bin через Web Crypto API (AES-GCM)
+    async function loadAndDecryptTicket(dataParam) {
+      const dotIndex = dataParam.indexOf('.');
+      if (dotIndex <= 0 || dotIndex === dataParam.length - 1) {
+        throw new Error('Некорректный формат тикета');
+      }
+
+      const quantId = dataParam.slice(0, dotIndex).replace(/[^a-zA-Z0-9_-]/g, '');
+      const secretKey = dataParam.slice(dotIndex + 1);
+      if (!quantId || !secretKey) {
+        throw new Error('Пустой идентификатор или ключ');
+      }
+
+      const response = await fetch(`./quants/${quantId}.bin`);
+      if (!response.ok) {
+        throw new Error(`Файл кванта не найден (${response.status})`);
+      }
+
+      const rawBuffer = await response.arrayBuffer();
+      if (rawBuffer.byteLength < 16) {
+        throw new Error('Поврежденный пакет данных');
+      }
+
+      const iv = rawBuffer.slice(0, 12);
+      const ciphertext = rawBuffer.slice(12);
+
+      const enc = new TextEncoder();
+      const keyHash = await crypto.subtle.digest('SHA-256', enc.encode(secretKey));
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        keyHash,
+        { name: 'AES-GCM' },
+        false,
+        ['decrypt']
+      );
+
+      const decryptedBuffer = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        cryptoKey,
+        ciphertext
+      );
+
+      const parsed = JSON.parse(new TextDecoder().decode(decryptedBuffer));
+      if (!parsed || typeof parsed.text !== 'string') {
+        throw new Error('Неверная структура расшифрованного пакета');
+      }
+
+      return {
+        title: sanitizePlainText(parsed.title || `Квант ${quantId}`).slice(0, 80),
+        text: sanitizePlainText(parsed.text)
+      };
+    }
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      h ^= h >>> 16;
+      h = Math.imul(h, 0x85ebca6b);
+      h ^= h >>> 13;
+      h = Math.imul(h, 0xc2b2ae35);
+      h ^= h >>> 16;
+      return h >>> 0;
+    }
+
+    function createPRNG(seed) {
+      let s = seed >>> 0;
+      return function() {
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function lerpColor(c1, c2, t, alpha) {
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function createFilmGrainPattern(ctx, seed, opacity) {
+      if (opacity <= 0.005) return null;
+      const tileSize = 256;
+      const offscreen = document.createElement('canvas');
+      offscreen.width = tileSize;
+      offscreen.height = tileSize;
+      const oCtx = offscreen.getContext('2d');
+      const imgData = oCtx.createImageData(tileSize, tileSize);
+      const data = imgData.data;
+      const rand = createPRNG(seed ^ 0x9E3779B9);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const g = Math.floor(((rand() + rand()) * 0.5) * 255);
+        data[i] = g;
+        data[i + 1] = g;
+        data[i + 2] = g;
+        data[i + 3] = Math.floor(opacity * 255);
+      }
+      oCtx.putImageData(imgData, 0, 0);
+      return ctx.createPattern(offscreen, 'repeat');
+    }
+
+    // Деление текста на 4 части с запоминанием реальных границ абзацев,
+    // чтобы соседние части при включении склеивались пробелом, а не ложным переносом абзаца
+    function splitTextIntoFourParts(text) {
+      const paragraphs = extractOriginalParagraphs(text);
+      if (paragraphs.length === 0) {
+        return [
+          { text: '', endsParagraph: true },
+          { text: '', endsParagraph: true },
+          { text: '', endsParagraph: true },
+          { text: '', endsParagraph: true }
+        ];
+      }
+
+      const tokenStream = [];
+      paragraphs.forEach((para, pIdx) => {
+        const words = para.match(/\S+/g) || [];
+        words.forEach((w, wIdx) => {
+          tokenStream.push({
+            word: w,
+            breakAfter: wIdx === words.length - 1 && pIdx < paragraphs.length - 1
+          });
+        });
+      });
+
+      const total = tokenStream.length;
+      if (total === 0) {
+        return [
+          { text: '', endsParagraph: true },
+          { text: '', endsParagraph: true },
+          { text: '', endsParagraph: true },
+          { text: '', endsParagraph: true }
+        ];
+      }
+
+      const parts = [];
+      for (let i = 0; i < 4; i++) {
+        const start = Math.floor((i * total) / 4);
+        const end = Math.floor(((i + 1) * total) / 4);
+        const slice = tokenStream.slice(start, end);
+        let built = '';
+        for (let k = 0; k < slice.length; k++) {
+          built += slice[k].word;
+          if (k < slice.length - 1) {
+            built += slice[k].breakAfter ? '\n\n' : ' ';
+          }
+        }
+        const endsParagraph = slice.length > 0 ? slice[slice.length - 1].breakAfter : true;
+        parts.push({ text: built.trim(), endsParagraph });
+      }
+      return parts;
+    }
+
+    function drawPlateWatermark(ctx, size, labelText) {
+      const cleanLabel = (labelText || '').trim();
+      const brandTag = 'EBAVGD';
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      const pad = size * 0.036;
+      const fontSize = Math.max(9, Math.round(size * 0.020));
+      const boxH = Math.round(fontSize * 1.48);
+      const yBottom = size - pad;
+      const yTop = yBottom - boxH;
+      const centerY = yTop + boxH * 0.53;
+
+      ctx.font = `500 ${fontSize}px "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, monospace`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.48)';
+
+      ctx.fillText(brandTag, pad, centerY);
+
+      if (cleanLabel) {
+        const brandWidth = ctx.measureText(brandTag).width;
+        const thinGap = Math.max(3, Math.round(fontSize * 0.28));
+        const sepX = pad + brandWidth + thinGap;
+
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.36)';
+        ctx.fillRect(sepX, yTop + boxH * 0.22, Math.max(1.2, size * 0.0018), boxH * 0.56);
+
+        const textX = sepX + Math.max(1.2, size * 0.0018) + thinGap;
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.48)';
+        ctx.fillText(cleanLabel, textX, centerY);
+      }
+
+      const cornerLen = Math.round(size * 0.014);
+      const cOffset = Math.round(pad * 0.55);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.24)';
+      ctx.lineWidth = Math.max(0.8, size * 0.0013);
+      ctx.beginPath();
+      ctx.moveTo(cOffset, size - cOffset - cornerLen);
+      ctx.lineTo(cOffset, size - cOffset);
+      ctx.lineTo(cOffset + cornerLen, size - cOffset);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawRightWordsWatermark(ctx, size, wordsList) {
+      const topFive = (wordsList || []).slice(0, 5).filter(Boolean);
+      if (topFive.length === 0) return;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      const pad = size * 0.036;
+      let fontSize = Math.max(9, Math.round(size * 0.020));
+      const boxH = Math.round(fontSize * 1.48);
+      const yBottom = size - pad;
+      const yTop = yBottom - boxH;
+      const centerY = yTop + boxH * 0.53;
+
+      const lineText = topFive.join(' · ');
+      const maxAllowedWidth = size * 0.52;
+
+      ctx.font = `500 ${fontSize}px "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, monospace`;
+      const measured = ctx.measureText(lineText).width;
+      if (measured > maxAllowedWidth && measured > 0) {
+        fontSize = Math.max(7, Math.floor(fontSize * (maxAllowedWidth / measured)));
+        ctx.font = `500 ${fontSize}px "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, monospace`;
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.48)';
+
+      const xRight = size - pad;
+      ctx.fillText(lineText, xRight, centerY);
+
+      const cornerLen = Math.round(size * 0.014);
+      const cOffset = Math.round(pad * 0.55);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.24)';
+      ctx.lineWidth = Math.max(0.8, size * 0.0013);
+      ctx.beginPath();
+      ctx.moveTo(size - cOffset, size - cOffset - cornerLen);
+      ctx.lineTo(size - cOffset, size - cOffset);
+      ctx.lineTo(size - cOffset - cornerLen, size - cOffset);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function computeWordStem(word, stemLen) {
+      const cleanWord = (word || '').toLowerCase().replace(/ё/g, 'е').replace(/^-+|-+$/g, '');
+      const isValid = cleanWord.length >= 3 && !STOP_WORDS.has(cleanWord);
+      return isValid ? cleanWord.slice(0, Math.min(cleanWord.length, stemLen)) : null;
+    }
+
+    function parseWordTopology(text, stemLen) {
+      const rawTokens = text
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .match(/[а-яa-z0-9-]+/g) || [];
+
+      const exclamations = (text.match(/[!?—]/g) || []).length;
+      const impulseRatio = Math.min(1, exclamations / Math.max(8, rawTokens.length * 0.08));
+
+      const nodes = rawTokens.map((word, index) => {
+        const cleanWord = word.replace(/^-+|-+$/g, '');
+        const stem = computeWordStem(cleanWord, stemLen);
+        return {
+          index,
+          word: cleanWord,
+          stem,
+          x: 0,
+          y: 0,
+          degree: 1,
+          forms: [cleanWord]
+        };
+      });
+
+      const groups = new Map();
+      for (const node of nodes) {
+        if (!node.stem) continue;
+        if (!groups.has(node.stem)) {
+          groups.set(node.stem, []);
+        }
+        groups.get(node.stem).push(node);
+      }
+
+      const repeatedGroups = [];
+      for (const [stem, list] of groups.entries()) {
+        const uniqueForms = [...new Set(list.map(item => item.word))];
+        for (const item of list) {
+          item.degree = list.length;
+          item.forms = uniqueForms;
+        }
+        if (list.length >= 2) {
+          repeatedGroups.push({ stem, list, uniqueForms });
+        }
+      }
+
+      return { nodes, repeatedGroups, impulseRatio };
+    }
+
+    function computeCoordinates(nodes, layout, size) {
+      const n = nodes.length;
+      if (n === 0) return;
+
+      const cx = size * 0.5;
+      const cy = size * 0.5;
+      const maxR = size * 0.42;
+
+      if (layout === 'spiral') {
+        const turns = Math.max(3.5, Math.sqrt(n) * 0.32);
+        for (let i = 0; i < n; i++) {
+          const t = (i + 1) / n;
+          const r = Math.pow(t, 0.72) * maxR;
+          const theta = t * turns * Math.PI * 2 - Math.PI * 0.5;
+          nodes[i].x = cx + Math.cos(theta) * r;
+          nodes[i].y = cy + Math.sin(theta) * r;
+        }
+      } else if (layout === 'ring') {
+        for (let i = 0; i < n; i++) {
+          const t = i / n;
+          const theta = t * Math.PI * 2 - Math.PI * 0.5;
+          const wordOffset = ((nodes[i].word.length % 5) - 2) * (size * 0.004);
+          const r = maxR + wordOffset;
+          nodes[i].x = cx + Math.cos(theta) * r;
+          nodes[i].y = cy + Math.sin(theta) * r;
+        }
+      } else if (layout === 'phyllotaxis') {
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < n; i++) {
+          const t = (i + 0.5) / n;
+          const r = Math.sqrt(t) * maxR;
+          const theta = i * goldenAngle - Math.PI * 0.5;
+          nodes[i].x = cx + Math.cos(theta) * r;
+          nodes[i].y = cy + Math.sin(theta) * r;
+        }
+      } else if (layout === 'grid') {
+        const cols = Math.ceil(Math.sqrt(n));
+        const rows = Math.ceil(n / cols);
+        const pad = isMatrixTilted ? size * 0.145 : size * 0.12;
+        const span = size - pad * 2;
+        const stepX = cols > 1 ? span / (cols - 1) : 0;
+        const stepY = rows > 1 ? span / (rows - 1) : 0;
+
+        const tiltRad = isMatrixTilted ? (HARMONIC_MATRIX_ANGLE_DEG * Math.PI) / 180 : 0;
+        const cosA = Math.cos(tiltRad);
+        const sinA = Math.sin(tiltRad);
+
+        for (let i = 0; i < n; i++) {
+          const r = Math.floor(i / cols);
+          let c = i % cols;
+          if (r % 2 === 1) c = cols - 1 - c;
+
+          const rawX = pad + c * stepX - cx;
+          const rawY = pad + r * stepY - cy;
+
+          nodes[i].x = cx + rawX * cosA - rawY * sinA;
+          nodes[i].y = cy + rawX * sinA + rawY * cosA;
+        }
+      }
+    }
+
+    function getDynamicSelectionKey(word, index, stemLen) {
+      const stem = computeWordStem(word, stemLen);
+      return stem ? `stem:${stem}` : `word:${word}:idx:${index}`;
+    }
+
+    function isNodePinned(node) {
+      const stemLen = parseInt(stemSlider.value, 10);
+      const nodeKey = getDynamicSelectionKey(node.word, node.index, stemLen);
+      return pinnedSelections.some(item => {
+        const itemKey = getDynamicSelectionKey(item.word, item.index, stemLen);
+        return itemKey === nodeKey || item.word === node.word;
+      });
+    }
+
+    function togglePinNode(node) {
+      const stemLen = parseInt(stemSlider.value, 10);
+      const nodeKey = getDynamicSelectionKey(node.word, node.index, stemLen);
+      const existingIdx = pinnedSelections.findIndex(item => {
+        const itemKey = getDynamicSelectionKey(item.word, item.index, stemLen);
+        return itemKey === nodeKey || item.word === node.word;
+      });
+      if (existingIdx !== -1) {
+        pinnedSelections.splice(existingIdx, 1);
+      } else {
+        pinnedSelections.push({
+          key: nodeKey,
+          word: node.word,
+          stem: node.stem,
+          index: node.index
+        });
+      }
+      renderPinnedPills();
+    }
+
+    function clearPinnedNodes() {
+      pinnedSelections = [];
+      renderPinnedPills();
+    }
+
+    function renderPinnedPills() {
+      pinnedPillsEl.innerHTML = '';
+      if (pinnedSelections.length === 0) return;
+
+      pinnedSelections.forEach((item, idx) => {
+        const pill = document.createElement('span');
+        pill.className = 'pinned-pill' + (idx < 5 ? ' is-top5' : '');
+        pill.title = idx < 5
+          ? 'Попадает в правый вотермарк (нажмите, чтобы убрать)'
+          : 'Сверх лимита 5 слов для вотермарка (нажмите, чтобы убрать)';
+        pill.textContent = `${item.word} ×`;
+        pill.addEventListener('click', () => {
+          pinnedSelections.splice(idx, 1);
+          renderPinnedPills();
+          updateNodeInspector(null);
+          render();
+        });
+        pinnedPillsEl.appendChild(pill);
+      });
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'clear-pinned-btn';
+      clearBtn.textContent = 'Сброс';
+      clearBtn.addEventListener('click', () => {
+        clearPinnedNodes();
+        updateNodeInspector(null);
+        render();
+      });
+      pinnedPillsEl.appendChild(clearBtn);
+    }
+
+    function findPinnedNodeInCurrent(item) {
+      if (!item || currentNodes.length === 0) return null;
+      const stemLen = parseInt(stemSlider.value, 10);
+      const itemStem = computeWordStem(item.word, stemLen);
+      if (itemStem) {
+        const byStem = currentNodes.find(n => n.stem === itemStem);
+        if (byStem) return byStem;
+      }
+      return currentNodes.find(n => n.word === item.word) || null;
+    }
+
+    function updateNodeInspector(node) {
+      const lastPinned = pinnedSelections.length > 0
+        ? pinnedSelections[pinnedSelections.length - 1]
+        : null;
+      const targetNode = node || findPinnedNodeInCurrent(lastPinned);
+
+      if (!targetNode && !lastPinned) {
+        nodeInspector.classList.add('empty');
+        nodeInspector.classList.remove('is-active');
+        niWord.textContent = 'Коснитесь узла на орбите для проявления слова';
+        niMeta.textContent = '';
+        niForms.textContent = '';
+        return;
+      }
+
+      if (!targetNode && lastPinned) {
+        nodeInspector.classList.remove('empty');
+        nodeInspector.classList.add('is-active');
+        niWord.textContent = `${lastPinned.word} [закреплено]`;
+        niMeta.textContent = 'Слово вне текущей активной выборки';
+        niForms.textContent = 'Сохранено в закрепе и вотермарке';
+        return;
+      }
+
+      nodeInspector.classList.remove('empty');
+      nodeInspector.classList.add('is-active');
+      const pinnedMark = isNodePinned(targetNode) ? ' [закреплено]' : '';
+      niWord.textContent = `${targetNode.word}${pinnedMark}`;
+
+      if (targetNode.degree >= 2) {
+        niMeta.textContent = `Повторов: ${targetNode.degree} • поз. #${targetNode.index + 1}`;
+        niForms.textContent = targetNode.forms.length > 1
+          ? `Формы: ${targetNode.forms.join(', ')}`
+          : `Основа: ${targetNode.stem}*`;
+      } else if (targetNode.stem) {
+        niMeta.textContent = `Уникальное (1 раз) • поз. #${targetNode.index + 1}`;
+        niForms.textContent = 'Без орбит связи';
+      } else {
+        niMeta.textContent = `Служебное / короткое • поз. #${targetNode.index + 1}`;
+        niForms.textContent = 'Фоновая точка';
+      }
+    }
+
+    function updateChunkButtonsUI() {
+      chunkBtns.forEach((btn, idx) => {
+        btn.classList.toggle('is-active', activeChunks[idx]);
+      });
+    }
+
+    function buildActiveTextFromSource(rawText) {
+      const chunks = splitTextIntoFourParts(rawText);
+      const selected = chunks
+        .map((chunk, idx) => ({ ...chunk, idx }))
+        .filter(item => activeChunks[item.idx] && item.text.length > 0);
+
+      if (selected.length === 0) return '';
+
+      let result = selected[0].text;
+      for (let i = 1; i < selected.length; i++) {
+        const prev = selected[i - 1];
+        const curr = selected[i];
+        const isAdjacent = curr.idx === prev.idx + 1;
+        // Если части идут подряд и между ними в исходнике не было конца абзаца — ставим пробел
+        const separator = (isAdjacent && !prev.endsParagraph) ? ' ' : '\n\n';
+        result += separator + curr.text;
+      }
+      return result;
+    }
+
+    function applyActiveChunksToReader() {
+      activeRenderedText = buildActiveTextFromSource(fullSourceText);
+    }
+
+    function setFullText(rawText) {
+      fullSourceText = sanitizePlainText(rawText);
+      applyActiveChunksToReader();
+    }
+
+    function render(exportSize = null) {
+      const containerWidth = canvas.parentElement.clientWidth - 20;
+      const size = exportSize || Math.max(260, Math.min(540, containerWidth));
+      if (!exportSize) lastLogicalSize = size;
+
+      const dpr = exportSize ? 1 : (window.devicePixelRatio || 1);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const clean = activeRenderedText.trim();
+      const baseSeed = clean ? hashString(clean) : 424242;
+      const filmStrength = parseFloat(filmSlider.value);
+
+      const paletteKeys = Object.keys(PALETTES);
+      const selectedPal = String(paletteSelect.value || 'auto').trim();
+      let palKey = selectedPal;
+      if (!PALETTES[palKey]) {
+        const seedForPal = clean ? hashString(`pal:${clean}`) : 1337;
+        palKey = paletteKeys[Math.abs(seedForPal) % paletteKeys.length];
+      }
+      const pal = PALETTES[palKey];
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, size, size);
+
+      const cx = size * 0.5;
+      const cy = size * 0.5;
+      const bgGlow = ctx.createRadialGradient(cx, cy, size * 0.02, cx, cy, size * 0.58);
+      bgGlow.addColorStop(0, pal.glow);
+      bgGlow.addColorStop(1, pal.bg);
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, size, size);
+
+      const stemLen = parseInt(stemSlider.value, 10);
+      const curvature = parseFloat(curveSlider.value);
+      const layout = layoutSelect.value;
+
+      const { nodes, repeatedGroups, impulseRatio } = parseWordTopology(clean, stemLen);
+      computeCoordinates(nodes, layout, size);
+
+      if (!exportSize) {
+        currentNodes = nodes;
+      }
+
+      const activeStems = new Set();
+      const activeExactWords = new Set();
+      const activeExactIndices = new Set();
+
+      for (const item of pinnedSelections) {
+        const itemStem = computeWordStem(item.word, stemLen);
+        if (itemStem) {
+          activeStems.add(itemStem);
+        } else {
+          activeExactWords.add(item.word);
+          activeExactIndices.add(item.index);
+        }
+      }
+
+      const activeHover = !exportSize ? hoveredNode : null;
+      if (activeHover) {
+        if (activeHover.stem) {
+          activeStems.add(activeHover.stem);
+        } else {
+          activeExactWords.add(activeHover.word);
+          activeExactIndices.add(activeHover.index);
+        }
+      }
+
+      const hasAnySelection = activeStems.size > 0 || activeExactWords.size > 0;
+
+      if (filmStrength > 0.01 && repeatedGroups.length > 0) {
+        ctx.globalCompositeOperation = 'screen';
+        const topGroups = [...repeatedGroups]
+          .sort((a, b) => b.list.length - a.list.length)
+          .slice(0, 4);
+
+        for (const group of topGroups) {
+          let sumX = 0, sumY = 0;
+          for (const item of group.list) {
+            sumX += item.x;
+            sumY += item.y;
+          }
+          const gx = sumX / group.list.length;
+          const gy = sumY / group.list.length;
+          const avgT = (group.list[0].index + group.list[group.list.length - 1].index) / (2 * Math.max(1, nodes.length - 1));
+          const blobR = size * (0.16 + Math.min(0.14, group.list.length * 0.02));
+
+          const meshGrad = ctx.createRadialGradient(gx, gy, 0, gx, gy, blobR);
+          meshGrad.addColorStop(0, lerpColor(pal.start, pal.end, avgT, 0.22 * filmStrength));
+          meshGrad.addColorStop(0.55, lerpColor(pal.start, pal.end, avgT, 0.07 * filmStrength));
+          meshGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          ctx.fillStyle = meshGrad;
+          ctx.beginPath();
+          ctx.arc(gx, gy, blobR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const edge = baseSeed % 4;
+        let lx = cx, ly = 0;
+        if (edge === 1) { lx = size; ly = cy; }
+        else if (edge === 2) { lx = cx; ly = size; }
+        else if (edge === 3) { lx = 0; ly = cy; }
+
+        const leakAlpha = (0.12 + impulseRatio * 0.24) * filmStrength;
+        const leakGrad = ctx.createRadialGradient(lx, ly, 0, lx, ly, size * 0.62);
+        leakGrad.addColorStop(0, lerpColor(pal.leak, pal.end, 0.3, leakAlpha));
+        leakGrad.addColorStop(0.5, lerpColor(pal.leak, pal.end, 0.5, leakAlpha * 0.3));
+        leakGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = leakGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      for (const node of nodes) {
+        if (node.degree < 2) {
+          const isSelectedSingle = (node.stem && activeStems.has(node.stem)) ||
+            (!node.stem && (activeExactIndices.has(node.index) || activeExactWords.has(node.word)));
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, isSelectedSingle ? 4.2 * (size / 500) : size * 0.0026, 0, Math.PI * 2);
+          ctx.fillStyle = isSelectedSingle ? '#ffffff' : pal.dust;
+          ctx.fill();
+        }
+      }
+
+      if (nodes.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(nodes[0].x, nodes[0].y);
+        for (let i = 1; i < nodes.length; i++) {
+          ctx.lineTo(nodes[i].x, nodes[i].y);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+
+      ctx.globalCompositeOperation = 'screen';
+      let totalLinks = 0;
+
+      repeatedGroups.sort((a, b) => a.list.length - b.list.length);
+
+      for (const group of repeatedGroups) {
+        const list = group.list;
+        const groupWeight = Math.min(1, (list.length - 1) / 6);
+        const isHighlightedGroup = activeStems.has(group.stem);
+        const dimFactor = hasAnySelection ? (isHighlightedGroup ? 1.0 : 0.14) : 1.0;
+
+        const pairs = [];
+        for (let i = 0; i < list.length - 1; i++) {
+          pairs.push([list[i], list[i + 1]]);
+        }
+        if (list.length >= 3) {
+          pairs.push([list[0], list[list.length - 1]]);
+        }
+
+        for (const [p1, p2] of pairs) {
+          totalLinks++;
+
+          const t1 = p1.index / Math.max(1, nodes.length - 1);
+          const t2 = p2.index / Math.max(1, nodes.length - 1);
+
+          const midX = (p1.x + p2.x) * 0.5;
+          const midY = (p1.y + p2.y) * 0.5;
+
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const perpX = -dy * 0.12 * curvature;
+          const perpY = dx * 0.12 * curvature;
+
+          const ctrlX = midX + (cx - midX) * curvature + perpX;
+          const ctrlY = midY + (cy - midY) * curvature + perpY;
+
+          const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+          const baseAlpha = isHighlightedGroup ? 0.94 : (0.26 + groupWeight * 0.44) * dimFactor;
+          grad.addColorStop(0, lerpColor(pal.start, pal.end, t1, baseAlpha));
+          grad.addColorStop(1, lerpColor(pal.start, pal.end, t2, baseAlpha));
+
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, p2.x, p2.y);
+          ctx.strokeStyle = grad;
+          const widthMult = isHighlightedGroup ? 2.4 : 1.0;
+          ctx.lineWidth = (0.75 + groupWeight * 1.35) * widthMult * (size / 500);
+          ctx.stroke();
+        }
+      }
+
+      for (const node of nodes) {
+        if (node.degree < 2) continue;
+
+        const isHighlightedNode = node.stem && activeStems.has(node.stem);
+        const isExactHovered = activeHover && activeHover.index === node.index;
+        const dimFactor = hasAnySelection ? (isHighlightedNode ? 1.0 : 0.2) : 1.0;
+
+        const t = node.index / Math.max(1, nodes.length - 1);
+        const weight = Math.min(1, (node.degree - 1) / 6);
+        const baseR = (2.2 + weight * 3.2) * (size / 500) * (isHighlightedNode ? 1.45 : 1.0);
+
+        if (node.degree >= 3 || isHighlightedNode) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, baseR * (isHighlightedNode ? 2.6 : 2.1), 0, Math.PI * 2);
+          ctx.strokeStyle = isHighlightedNode
+            ? 'rgba(255, 255, 255, 0.8)'
+            : lerpColor(pal.start, pal.end, t, 0.3 * dimFactor);
+          ctx.lineWidth = (isHighlightedNode ? 1.4 : 0.8) * (size / 500);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, baseR, 0, Math.PI * 2);
+        ctx.fillStyle = isHighlightedNode
+          ? pal.highlight
+          : lerpColor(pal.start, pal.end, t, 0.9 * dimFactor);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, baseR * (isExactHovered ? 0.6 : 0.4), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${dimFactor})`;
+        ctx.fill();
+      }
+
+      if (filmStrength > 0.01) {
+        ctx.globalCompositeOperation = 'multiply';
+        const vignette = ctx.createRadialGradient(cx, cy, size * 0.32, cx, cy, size * 0.72);
+        vignette.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        vignette.addColorStop(0.7, `rgba(215, 220, 235, ${1 - 0.15 * filmStrength})`);
+        vignette.addColorStop(1, `rgba(110, 120, 145, ${1 - 0.45 * filmStrength})`);
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, size, size);
+
+        const grainPattern = createFilmGrainPattern(ctx, baseSeed, 0.18 * filmStrength);
+        if (grainPattern) {
+          ctx.globalCompositeOperation = 'overlay';
+          ctx.fillStyle = grainPattern;
+          ctx.fillRect(0, 0, size, size);
+        }
+      }
+
+      // Штамп фотопластины EBAVGD всегда включен
+      const activeIndices = activeChunks
+        .map((isOn, i) => (isOn ? i + 1 : null))
+        .filter(Boolean);
+      const partSuffix = activeIndices.length > 0 && activeIndices.length < 4
+        ? ` [${activeIndices.join('+')}/4]`
+        : '';
+      drawPlateWatermark(ctx, size, `${currentFileBaseName}${partSuffix}`);
+
+      if (showRightWordsWatermark) {
+        const wordsForRight = pinnedSelections.map(item => item.word);
+        if (activeHover) {
+          const hoverStem = computeWordStem(activeHover.word, stemLen);
+          const alreadyInList = pinnedSelections.some(item => {
+            const itemStem = computeWordStem(item.word, stemLen);
+            return (hoverStem && itemStem === hoverStem) || item.word === activeHover.word;
+          });
+          if (!alreadyInList) {
+            wordsForRight.push(activeHover.word);
+          }
+        }
+        drawRightWordsWatermark(ctx, size, wordsForRight);
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.restore();
+
+      statWords.textContent = nodes.length;
+      statClusters.textContent = repeatedGroups.length;
+      statLinks.textContent = totalLinks;
+
+      if (!exportSize) {
+        readerWordHint.textContent = `(${nodes.length} слов)`;
+        renderReaderText(activeRenderedText, activeStems, activeExactWords);
+      }
+    }
+
+    function findClosestNode(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = lastLogicalSize / rect.width;
+      const scaleY = lastLogicalSize / rect.height;
+      const mouseX = (clientX - rect.left) * scaleX;
+      const mouseY = (clientY - rect.top) * scaleY;
+
+      let closest = null;
+      let minDist = 16;
+
+      for (const node of currentNodes) {
+        const dx = node.x - mouseX;
+        const dy = node.y - mouseY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const effectiveDist = node.degree >= 2 ? dist * 0.72 : dist;
+        if (effectiveDist < minDist) {
+          minDist = effectiveDist;
+          closest = node;
+        }
+      }
+      return closest;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const closest = findClosestNode(e.clientX, e.clientY);
+      const prevIndex = hoveredNode ? hoveredNode.index : -1;
+      const nextIndex = closest ? closest.index : -1;
+
+      if (prevIndex !== nextIndex) {
+        hoveredNode = closest;
+        updateNodeInspector(closest);
+        render();
+      }
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const closest = findClosestNode(e.clientX, e.clientY);
+      if (!closest) return;
+
+      togglePinNode(closest);
+      updateNodeInspector(closest);
+      render();
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (hoveredNode) {
+        hoveredNode = null;
+        updateNodeInspector(null);
+        render();
+      }
+    });
+
+    chunkBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-chunk'), 10);
+        activeChunks[idx] = !activeChunks[idx];
+        updateChunkButtonsUI();
+        applyActiveChunksToReader();
+        hoveredNode = null;
+        render();
+        updateNodeInspector(null);
+      });
+    });
+
+    rightWmCheckbox.addEventListener('change', (e) => {
+      showRightWordsWatermark = e.target.checked;
+      render();
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-preset');
+        activeDemoKey = key;
+        currentFileBaseName = PRESETS[key].label;
+        setCustomPasteMode(false);
+        setFullText(PRESETS[key].text);
+        hoveredNode = null;
+        clearPinnedNodes();
+        updateNodeInspector(null);
+        if (loadedTicketPayload) {
+          restoreTicketBtn.style.display = 'inline-block';
+        }
+        setBanner('demo', 'ДЕМО-РЕЖИМ', `Открыт ознакомительный фрагмент «${PRESETS[key].label}»`);
+        render();
+      });
+    });
+
+    restoreTicketBtn.addEventListener('click', () => {
+      if (!loadedTicketPayload) return;
+      activeDemoKey = null;
+      currentFileBaseName = loadedTicketPayload.title;
+      setCustomPasteMode(false);
+      setFullText(loadedTicketPayload.text);
+      hoveredNode = null;
+      clearPinnedNodes();
+      updateNodeInspector(null);
+      restoreTicketBtn.style.display = 'none';
+      setBanner('ticket', 'ТИКЕТ АКТИВЕН', `Расшифрован квант: «${loadedTicketPayload.title}»`);
+      render();
+    });
+
+    curveSlider.addEventListener('input', (e) => {
+      valCurve.textContent = parseFloat(e.target.value).toFixed(2);
+      render();
+    });
+
+    stemSlider.addEventListener('input', (e) => {
+      valStem.textContent = `${e.target.value} симв.`;
+      hoveredNode = null;
+      render();
+      updateNodeInspector(null);
+    });
+
+    filmSlider.addEventListener('input', (e) => {
+      valFilm.textContent = parseFloat(e.target.value).toFixed(2);
+      render();
+    });
+
+    layoutSelect.addEventListener('change', () => {
+      updateMatrixTiltControl();
+      render();
+    });
+
+    paletteSelect.addEventListener('change', () => render());
+
+    // Поделиться слайдом 1080x1080 (нативный Web Share API на мобильных или скачивание файла)
+    shareBtn.addEventListener('click', async () => {
+      render(1080);
+
+      const activeIndices = activeChunks
+        .map((isOn, i) => (isOn ? i + 1 : null))
+        .filter(Boolean);
+      const partTag = activeIndices.length > 0 && activeIndices.length < 4
+        ? `_part_${activeIndices.join('-')}`
+        : '';
+      const safeName = (currentFileBaseName || 'orbit')
+        .replace(/[\\/:*?"<>|]+/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      const fileName = `EBAVGD_${safeName}${partTag}.png`;
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      render();
+
+      if (!blob) {
+        showToast('Не удалось сформировать изображение');
+        return;
+      }
+
+      const shareFile = new File([blob], fileName, { type: 'image/png' });
+      const shareData = {
+        files: [shareFile],
+        title: `Орбита слов // ${currentFileBaseName}`,
+        text: `EBAVGD · Орбита слов (${currentFileBaseName}) — https://t.me/EBAVGD_bot`
+      };
+
+      if (navigator.canShare && navigator.canShare({ files: [shareFile] }) && navigator.share) {
+        try {
+          await navigator.share(shareData);
+          showToast('Слайд отправлен');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`Слайд сохранён: ${fileName}`);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateMatrixTiltControl();
+
+      if (window.innerWidth <= 860) {
+        setReaderCollapsed(true);
+      } else {
+        setReaderCollapsed(false);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const dataTicket = params.get('data');
+
+      if (dataTicket) {
+        try {
+          const decrypted = await loadAndDecryptTicket(dataTicket.trim());
+          loadedTicketPayload = decrypted;
+          activeDemoKey = null;
+          currentFileBaseName = decrypted.title;
+          setFullText(decrypted.text);
+          setBanner('ticket', 'ТИКЕТ АКТИВЕН', `Расшифрован квант: «${decrypted.title}»`);
+        } catch (err) {
+          activeDemoKey = 'p1';
+          currentFileBaseName = PRESETS.p1.label;
+          setFullText(PRESETS.p1.text);
+          setBanner(
+            'demo',
+            'ДЕМО-АРХИВ',
+            'Тикет недействителен или устарел — открыт ознакомительный фрагмент. Выберите любой пример ниже или вставьте свой квант.'
+          );
+        }
+      } else {
+        activeDemoKey = 'p1';
+        currentFileBaseName = PRESETS.p1.label;
+        setFullText(PRESETS.p1.text);
+        setBanner(
+          'demo',
+          'ДЕМО-АРХИВ',
+          'Прямой вход без тикета кванта — открыт ознакомительный режим. Выберите демо-квант или вставьте свой отрывок.'
+        );
+      }
+
+      updateActiveDemoButtonsUI();
+      updateChunkButtonsUI();
+      render();
+    });
+
+    window.addEventListener('resize', () => render());
+  </script>
+</body>
+</html>
+
+
